@@ -6,51 +6,117 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dynamic Travel Planner</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f0f2f5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            /* Align to top */
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
         }
 
         .container {
-            background-color: #ffffff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
             width: 100%;
-            max-width: 700px;
+            max-width: 800px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
 
         h1 {
-            color: #1c1e21;
+            color: #1a1a1a;
             text-align: center;
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .step-number {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
         }
 
         fieldset {
-            border: 1px solid #dddfe2;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 25px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        fieldset:hover {
+            border-color: rgba(102, 126, 234, 0.4);
+            background: rgba(255, 255, 255, 0.7);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
         }
 
         legend {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #007bff;
-            padding: 0 10px;
+            font-size: 1.3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            padding: 0 20px;
+            position: relative;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
             font-weight: 600;
-            color: #606770;
+            color: #4a5568;
+            font-size: 0.95em;
         }
 
         input[type="text"],
@@ -58,139 +124,345 @@
         select,
         textarea {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #dddfe2;
-            border-radius: 6px;
-            margin-bottom: 15px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 20px;
             font-size: 16px;
-            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+            transform: translateY(-1px);
         }
 
         .add-place-group {
             display: flex;
-            gap: 10px;
+            gap: 15px;
+            align-items: end;
         }
 
         .add-place-group input {
             flex-grow: 1;
+            margin-bottom: 0;
         }
 
         button {
-            padding: 10px 15px;
+            padding: 16px 24px;
             font-size: 16px;
-            font-weight: bold;
+            font-weight: 600;
             color: #fff;
-            background-color: #007bff;
+            background: linear-gradient(135deg, #667eea, #764ba2);
             border: none;
-            border-radius: 6px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
         button:hover {
-            background-color: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
         }
 
         #calculate-btn {
             width: 100%;
-            padding: 12px;
-            background-color: #28a745;
+            padding: 20px;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 20px;
         }
 
         #calculate-btn:hover {
-            background-color: #218838;
+            background: linear-gradient(135deg, #38a169, #2f855a);
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
         }
 
         #places-list {
             list-style-type: none;
             padding: 0;
-            margin-top: 15px;
-            background-color: #f9f9f9;
-            border-radius: 6px;
-            border: 1px solid #e9e9e9;
-            max-height: 150px;
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            max-height: 200px;
             overflow-y: auto;
         }
 
+        #places-list:empty::before {
+            content: "No places added yet. Add your first location above!";
+            display: block;
+            padding: 30px;
+            text-align: center;
+            color: #a0aec0;
+            font-style: italic;
+        }
+
         #places-list li {
-            padding: 10px 15px;
-            border-bottom: 1px solid #e9e9e9;
-            font-family: monospace;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
             font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        #places-list li:hover {
+            background: rgba(102, 126, 234, 0.1);
         }
 
         #places-list li:last-child {
             border-bottom: none;
         }
 
+        #places-list li::before {
+            content: "📍";
+            margin-right: 12px;
+            font-size: 1.2em;
+        }
+
+        .dropdown-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
         #results {
-            margin-top: 25px;
-            padding: 20px;
-            background-color: #f7f7f7;
-            border-radius: 6px;
-            border: 1px solid #e0e0e0;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(72, 187, 120, 0.1), rgba(56, 161, 105, 0.1));
+            border-radius: 16px;
+            border: 2px solid rgba(72, 187, 120, 0.2);
             display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         #results h2 {
             margin-top: 0;
-            border-bottom: 2px solid #28a745;
-            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #2f855a;
+            font-size: 1.5em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #results h2::before {
+            content: "🎯";
+            font-size: 1.2em;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #48bb78;
         }
 
         #path {
-            font-weight: bold;
-            color: #dc3545;
+            font-weight: 700;
+            color: #2d3748;
             word-wrap: break-word;
+            font-size: 1.1em;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(72, 187, 120, 0.3);
+        }
+
+        #error-messages {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 12px;
+            background: rgba(229, 62, 62, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e53e3e;
+            display: none;
+        }
+
+        #error-messages:not(:empty) {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'SF Mono', 'Monaco', 'Cascadia Code', monospace;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2d3748;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .dropdown-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .add-place-group {
+                flex-direction: column;
+            }
+            
+            .step-indicator {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
     </style>
 </head>
 
 <body>
-
     <div class="container">
         <h1>Dynamic Travel Planner 🗺️</h1>
+        
+        <div class="step-indicator">
+            <div class="step active">
+                <span class="step-number">1</span>
+                <span>Add Places</span>
+            </div>
+            <div class="step">
+                <span class="step-number">2</span>
+                <span>Define Routes</span>
+            </div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <span>Find Path</span>
+            </div>
+        </div>
 
         <fieldset>
             <legend>Step 1: Add Your Places</legend>
             <label for="place-name-input">Place Name</label>
             <div class="add-place-group">
-                <input type="text" id="place-name-input" placeholder="e.g., Home, Office, Gym">
-                <button id="add-place-btn">Add Place</button>
+                <input type="text" id="place-name-input" placeholder="e.g., Home, Office, Gym, Restaurant">
+                <button id="add-place-btn" class="tooltip" data-tooltip="Add this place to your list">Add Place</button>
             </div>
-            <ul id="places-list">
-            </ul>
+            <ul id="places-list"></ul>
         </fieldset>
 
         <fieldset>
             <legend>Step 2: Define Connections</legend>
-            <label for="graph-data">Enter one connection per line using the numbers above</label>
+            <label for="graph-data">Enter connections between places (one per line)</label>
             <textarea id="graph-data" rows="5"
-                placeholder="Format: place1_num place2_num distance traffic_factor&#10;Example: 1 2 10 0.2"></textarea>
-            <div id="error-messages" style="color: red; font-size: 14px; margin-top: 8px;"></div>
+                placeholder="Format: place1_num place2_num distance traffic_factor&#10;Example: 1 2 10 0.2&#10;&#10;• Use the numbers from Step 1&#10;• Distance: base travel time/cost&#10;• Traffic factor: 0.0 (no traffic) to 1.0 (heavy traffic)"></textarea>
+            <div id="error-messages"></div>
         </fieldset>
-
 
         <fieldset>
             <legend>Step 3: Find Your Route</legend>
-            <div style="display: flex; gap: 20px;">
-                <div style="flex: 1;">
-                    <label for="start-node">Start Point</label>
-                    <select id="start-node"></select>
+            <div class="dropdown-container">
+                <div>
+                    <label for="start-node">🚀 Start Point</label>
+                    <select id="start-node">
+                        <option value="">Select starting location</option>
+                    </select>
                 </div>
-                <div style="flex: 1;">
-                    <label for="end-node">Destination</label>
-                    <select id="end-node"></select>
+                <div>
+                    <label for="end-node">🎯 Destination</label>
+                    <select id="end-node">
+                        <option value="">Select destination</option>
+                    </select>
                 </div>
             </div>
         </fieldset>
 
-        <button id="calculate-btn">Find Shortest Path</button>
+        <button id="calculate-btn">
+            <span id="button-text">Find Shortest Path</span>
+            <span id="loading-spinner" class="loading" style="display: none;"></span>
+        </button>
 
         <div id="results">
-            <h2>Result</h2>
-            <p id="cost-output"></p>
-            <p id="path-output"></p>
+            <h2>Optimal Route Found</h2>
+            <div class="result-item">
+                <p id="cost-output"></p>
+            </div>
+            <div class="result-item">
+                <p id="path-output"></p>
+            </div>
         </div>
     </div>
 
@@ -207,6 +479,9 @@
         const startNodeSelect = document.getElementById('start-node');
         const endNodeSelect = document.getElementById('end-node');
         const calculateBtn = document.getElementById('calculate-btn');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const steps = document.querySelectorAll('.step');
 
         // --- Event Listeners ---
         addPlaceBtn.addEventListener('click', addPlace);
@@ -217,15 +492,28 @@
         });
         calculateBtn.addEventListener('click', calculateShortestPath);
 
+        // Update step indicators based on progress
+        function updateStepIndicators() {
+            const hasPlaces = placesMap.size > 0;
+            const hasConnections = document.getElementById('graph-data').value.trim() !== '';
+            const hasSelection = startNodeSelect.value && endNodeSelect.value;
+
+            steps[0].classList.toggle('active', true);
+            steps[1].classList.toggle('active', hasPlaces);
+            steps[2].classList.toggle('active', hasPlaces && hasConnections);
+        }
+
         // --- Functions ---
         function addPlace() {
             const placeName = placeInput.value.trim();
             if (placeName === "") {
-                alert("Place name cannot be empty.");
+                showError("Place name cannot be empty.");
+                placeInput.focus();
                 return;
             }
             if (placesMap.has(placeName)) {
-                alert(`"${placeName}" has already been added.`);
+                showError(`"${placeName}" has already been added.`);
+                placeInput.focus();
                 return;
             }
 
@@ -236,20 +524,28 @@
             // Update UI
             const listItem = document.createElement('li');
             listItem.textContent = `${nextNodeId}: ${placeName}`;
+            listItem.style.animation = 'slideIn 0.3s ease';
             placesList.appendChild(listItem);
 
             updateDropdowns();
+            updateStepIndicators();
 
             // Prepare for next entry
             nextNodeId++;
             placeInput.value = '';
             placeInput.focus();
+            
+            // Clear any previous errors
+            clearError();
         }
 
         function updateDropdowns() {
-            // Clear existing options
-            startNodeSelect.innerHTML = '';
-            endNodeSelect.innerHTML = '';
+            const currentStartValue = startNodeSelect.value;
+            const currentEndValue = endNodeSelect.value;
+            
+            // Clear existing options but keep placeholder
+            startNodeSelect.innerHTML = '<option value="">Select starting location</option>';
+            endNodeSelect.innerHTML = '<option value="">Select destination</option>';
 
             // Populate with new options
             for (const [name, id] of placesMap.entries()) {
@@ -258,17 +554,63 @@
                 startNodeSelect.add(option1);
                 endNodeSelect.add(option2);
             }
+            
+            // Restore previous selections if they still exist
+            if (nodeMap.has(parseInt(currentStartValue))) {
+                startNodeSelect.value = currentStartValue;
+            }
+            if (nodeMap.has(parseInt(currentEndValue))) {
+                endNodeSelect.value = currentEndValue;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-messages');
+            errorDiv.innerHTML = `❌ ${message}`;
+            errorDiv.style.display = 'block';
+        }
+
+        function clearError() {
+            const errorDiv = document.getElementById('error-messages');
+            errorDiv.innerHTML = '';
+            errorDiv.style.display = 'none';
+        }
+
+        function showLoading(show) {
+            if (show) {
+                buttonText.style.display = 'none';
+                loadingSpinner.style.display = 'inline-block';
+                calculateBtn.disabled = true;
+            } else {
+                buttonText.style.display = 'inline';
+                loadingSpinner.style.display = 'none';
+                calculateBtn.disabled = false;
+            }
         }
 
         function calculateShortestPath() {
             const graphText = document.getElementById('graph-data').value.trim();
             const startNode = parseInt(startNodeSelect.value);
             const endNode = parseInt(endNodeSelect.value);
-            const errorDiv = document.getElementById('error-messages');
-            errorDiv.innerHTML = ""; // clear previous errors
+            
+            clearError();
+            showLoading(true);
 
+            // Simulate processing delay for better UX
+            setTimeout(() => {
+                processShortestPath(graphText, startNode, endNode);
+                showLoading(false);
+            }, 500);
+        }
+
+        function processShortestPath(graphText, startNode, endNode) {
             if (isNaN(startNode) || isNaN(endNode) || graphText === "") {
-                errorDiv.textContent = "⚠️ Please add places, define connections, and select a start/end point.";
+                showError("Please add places, define connections, and select a start/end point.");
+                return;
+            }
+
+            if (startNode === endNode) {
+                showError("Start and destination cannot be the same location.");
                 return;
             }
 
@@ -283,22 +625,32 @@
                 const parts = line.split(/\s+/);
 
                 if (parts.length !== 4) {
-                    errors.push(`Line ${i + 1}: Invalid format (need 4 values).`);
+                    errors.push(`Line ${i + 1}: Invalid format (need 4 values: node1 node2 distance traffic_factor).`);
                     continue;
                 }
 
                 const u = parseInt(parts[0]);
                 const v = parseInt(parts[1]);
-                const w = parseInt(parts[2]);
+                const w = parseFloat(parts[2]);
                 const factor = parseFloat(parts[3]);
 
-                if ([u, v, w, factor].some(isNaN)) {
+                if ([u, v].some(isNaN) || isNaN(w) || isNaN(factor)) {
                     errors.push(`Line ${i + 1}: Contains non-numeric values.`);
                     continue;
                 }
 
                 if (u <= 0 || u >= numNodes || v <= 0 || v >= numNodes) {
-                    errors.push(`Line ${i + 1}: Node ${u} or ${v} does not exist.`);
+                    errors.push(`Line ${i + 1}: Node ${u} or ${v} does not exist (available nodes: 1-${numNodes - 1}).`);
+                    continue;
+                }
+
+                if (w < 0) {
+                    errors.push(`Line ${i + 1}: Distance cannot be negative.`);
+                    continue;
+                }
+
+                if (factor < 0 || factor > 1) {
+                    errors.push(`Line ${i + 1}: Traffic factor should be between 0.0 and 1.0.`);
                     continue;
                 }
 
@@ -306,7 +658,14 @@
             }
 
             if (errors.length > 0) {
+                const errorDiv = document.getElementById('error-messages');
                 errorDiv.innerHTML = errors.map(e => `❌ ${e}`).join("<br>");
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            if (edges.length === 0) {
+                showError("Please add at least one connection between places.");
                 return;
             }
 
@@ -344,10 +703,10 @@
             resultsDiv.style.display = 'block';
 
             if (dist[endNode] === Infinity) {
-                document.getElementById('cost-output').textContent = "No path exists to the destination.";
-                document.getElementById('path-output').innerHTML = "";
+                document.getElementById('cost-output').innerHTML = `<strong>❌ No path exists</strong> from ${nodeMap.get(startNode)} to ${nodeMap.get(endNode)}.`;
+                document.getElementById('path-output').innerHTML = "Please check your connections and ensure all locations are reachable.";
             } else {
-                document.getElementById('cost-output').textContent = `Minimum Travel Cost: ${dist[endNode].toFixed(2)}`;
+                document.getElementById('cost-output').innerHTML = `<strong>💰 Minimum Travel Cost:</strong> ${dist[endNode].toFixed(2)} units`;
                 const path = [];
                 let currentNode = endNode;
                 while (currentNode !== null) {
@@ -357,12 +716,21 @@
                 path.reverse();
 
                 const namedPath = path.map(nodeId => nodeMap.get(nodeId));
-                document.getElementById('path-output').innerHTML = `Path: <span id="path">${namedPath.join(' → ')}</span>`;
+                document.getElementById('path-output').innerHTML = `<strong>🗺️ Optimal Route:</strong><br><span id="path">${namedPath.join(' → ')}</span>`;
             }
+
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-    </script>
+        // Initialize step indicators
+        updateStepIndicators();
 
+        // Add input listeners for step indicators
+        document.getElementById('graph-data').addEventListener('input', updateStepIndicators);
+        startNodeSelect.addEventListener('change', updateStepIndicators);
+        endNodeSelect.addEventListener('change', updateStepIndicators);
+    </script>
 </body>
 
 </html>
