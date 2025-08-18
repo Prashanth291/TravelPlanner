@@ -30,3 +30,6 @@ The app provides a simple UI to add places, define connections (with distance & 
 ---
 
 ## 📂 Project Structure
+|
+|_ travel_planner.html
+|_ app.java
