@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Travel Planner</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* Align to top */
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            color: #1c1e21;
+            text-align: center;
+        }
+
+        fieldset {
+            border: 1px solid #dddfe2;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        legend {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #007bff;
+            padding: 0 10px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #606770;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .add-place-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-place-group input {
+            flex-grow: 1;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #007bff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #calculate-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+        }
+
+        #calculate-btn:hover {
+            background-color: #218838;
+        }
+
+        #places-list {
+            list-style-type: none;
+            padding: 0;
+            margin-top: 15px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+            border: 1px solid #e9e9e9;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        #places-list li {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e9e9e9;
+            font-family: monospace;
+            font-size: 1.1em;
+        }
+
+        #places-list li:last-child {
+            border-bottom: none;
+        }
+
+        #results {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f7f7f7;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            display: none;
+        }
+
+        #results h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #28a745;
+            padding-bottom: 10px;
+        }
+
+        #path {
+            font-weight: bold;
+            color: #dc3545;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Dynamic Travel Planner 🗺️</h1>
+
+        <fieldset>
+            <legend>Step 1: Add Your Places</legend>
+            <label for="place-name-input">Place Name</label>
+            <div class="add-place-group">
+                <input type="text" id="place-name-input" placeholder="e.g., Home, Office, Gym">
+                <button id="add-place-btn">Add Place</button>
+            </div>
+            <ul id="places-list">
+            </ul>
+        </fieldset>
+
+        <fieldset>
+            <legend>Step 2: Define Connections</legend>
+            <label for="graph-data">Enter one connection per line using the numbers above</label>
+            <textarea id="graph-data" rows="5"
+                placeholder="Format: place1_num place2_num distance traffic_factor&#10;Example: 1 2 10 0.2"></textarea>
+            <div id="error-messages" style="color: red; font-size: 14px; margin-top: 8px;"></div>
+        </fieldset>
+
+
+        <fieldset>
+            <legend>Step 3: Find Your Route</legend>
+            <div style="display: flex; gap: 20px;">
+                <div style="flex: 1;">
+                    <label for="start-node">Start Point</label>
+                    <select id="start-node"></select>
+                </div>
+                <div style="flex: 1;">
+                    <label for="end-node">Destination</label>
+                    <select id="end-node"></select>
+                </div>
+            </div>
+        </fieldset>
+
+        <button id="calculate-btn">Find Shortest Path</button>
+
+        <div id="results">
+            <h2>Result</h2>
+            <p id="cost-output"></p>
+            <p id="path-output"></p>
+        </div>
+    </div>
+
+    <script>
+        // --- Global State Management ---
+        const placesMap = new Map(); // Maps place name -> node number
+        const nodeMap = new Map();   // Maps node number -> place name
+        let nextNodeId = 1;
+
+        // --- DOM Elements ---
+        const addPlaceBtn = document.getElementById('add-place-btn');
+        const placeInput = document.getElementById('place-name-input');
+        const placesList = document.getElementById('places-list');
+        const startNodeSelect = document.getElementById('start-node');
+        const endNodeSelect = document.getElementById('end-node');
+        const calculateBtn = document.getElementById('calculate-btn');
+
+        // --- Event Listeners ---
+        addPlaceBtn.addEventListener('click', addPlace);
+        placeInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                addPlace();
+            }
+        });
+        calculateBtn.addEventListener('click', calculateShortestPath);
+
+        // --- Functions ---
+        function addPlace() {
+            const placeName = placeInput.value.trim();
+            if (placeName === "") {
+                alert("Place name cannot be empty.");
+                return;
+            }
+            if (placesMap.has(placeName)) {
+                alert(`"${placeName}" has already been added.`);
+                return;
+            }
+
+            // Update state
+            placesMap.set(placeName, nextNodeId);
+            nodeMap.set(nextNodeId, placeName);
+
+            // Update UI
+            const listItem = document.createElement('li');
+            listItem.textContent = `${nextNodeId}: ${placeName}`;
+            placesList.appendChild(listItem);
+
+            updateDropdowns();
+
+            // Prepare for next entry
+            nextNodeId++;
+            placeInput.value = '';
+            placeInput.focus();
+        }
+
+        function updateDropdowns() {
+            // Clear existing options
+            startNodeSelect.innerHTML = '';
+            endNodeSelect.innerHTML = '';
+
+            // Populate with new options
+            for (const [name, id] of placesMap.entries()) {
+                const option1 = new Option(`${id}: ${name}`, id);
+                const option2 = new Option(`${id}: ${name}`, id);
+                startNodeSelect.add(option1);
+                endNodeSelect.add(option2);
+            }
+        }
+
+        function calculateShortestPath() {
+            const graphText = document.getElementById('graph-data').value.trim();
+            const startNode = parseInt(startNodeSelect.value);
+            const endNode = parseInt(endNodeSelect.value);
+            const errorDiv = document.getElementById('error-messages');
+            errorDiv.innerHTML = ""; // clear previous errors
+
+            if (isNaN(startNode) || isNaN(endNode) || graphText === "") {
+                errorDiv.textContent = "⚠️ Please add places, define connections, and select a start/end point.";
+                return;
+            }
+
+            const edges = [];
+            const lines = graphText.split('\n');
+            const numNodes = nextNodeId;
+            let errors = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                const parts = line.split(/\s+/);
+
+                if (parts.length !== 4) {
+                    errors.push(`Line ${i + 1}: Invalid format (need 4 values).`);
+                    continue;
+                }
+
+                const u = parseInt(parts[0]);
+                const v = parseInt(parts[1]);
+                const w = parseInt(parts[2]);
+                const factor = parseFloat(parts[3]);
+
+                if ([u, v, w, factor].some(isNaN)) {
+                    errors.push(`Line ${i + 1}: Contains non-numeric values.`);
+                    continue;
+                }
+
+                if (u <= 0 || u >= numNodes || v <= 0 || v >= numNodes) {
+                    errors.push(`Line ${i + 1}: Node ${u} or ${v} does not exist.`);
+                    continue;
+                }
+
+                edges.push({ u, v, w, factor });
+            }
+
+            if (errors.length > 0) {
+                errorDiv.innerHTML = errors.map(e => `❌ ${e}`).join("<br>");
+                return;
+            }
+
+            // --- Build adjacency list ---
+            const adj = Array.from({ length: numNodes }, () => []);
+            for (const edge of edges) {
+                const cost = edge.w * (1 + edge.factor);
+                adj[edge.u].push({ node: edge.v, cost: cost });
+                adj[edge.v].push({ node: edge.u, cost: cost });
+            }
+
+            // --- Dijkstra ---
+            const dist = Array(numNodes).fill(Infinity);
+            const parent = Array(numNodes).fill(null);
+            const pq = [{ node: startNode, cost: 0 }];
+            dist[startNode] = 0;
+
+            while (pq.length > 0) {
+                pq.sort((a, b) => a.cost - b.cost);
+                const { node: currNode, cost: currCost } = pq.shift();
+                if (currCost > dist[currNode]) continue;
+                if (currNode === endNode) break;
+                for (const neighbor of adj[currNode] || []) {
+                    const newCost = currCost + neighbor.cost;
+                    if (newCost < dist[neighbor.node]) {
+                        dist[neighbor.node] = newCost;
+                        parent[neighbor.node] = currNode;
+                        pq.push({ node: neighbor.node, cost: newCost });
+                    }
+                }
+            }
+
+            // --- Results ---
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+
+            if (dist[endNode] === Infinity) {
+                document.getElementById('cost-output').textContent = "No path exists to the destination.";
+                document.getElementById('path-output').innerHTML = "";
+            } else {
+                document.getElementById('cost-output').textContent = `Minimum Travel Cost: ${dist[endNode].toFixed(2)}`;
+                const path = [];
+                let currentNode = endNode;
+                while (currentNode !== null) {
+                    path.push(currentNode);
+                    currentNode = parent[currentNode];
+                }
+                path.reverse();
+
+                const namedPath = path.map(nodeId => nodeMap.get(nodeId));
+                document.getElementById('path-output').innerHTML = `Path: <span id="path">${namedPath.join(' → ')}</span>`;
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
